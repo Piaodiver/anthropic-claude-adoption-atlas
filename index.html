@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Anthropic Claude Adoption Atlas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       MAP CONTAINER
+       The outermost wrapper for the entire parchment map.
+       Think of this as the picture frame — everything visible
+       on the map lives inside this element.
+       ============================================================ -->
+  <main id="map-container">
+
+    <!-- ============================================================
+         MAP HEADER
+         Contains the map title and the subtitle (our Harry Potter
+         homage). This sits at the top of the parchment.
+         ============================================================ -->
+    <header id="map-header">
+      <h1>The Anthropic Claude Adoption Atlas</h1>
+      <p id="map-subtitle"><em>I solemnly swear that I am up to all good</em></p>
+    </header>
+
+    <!-- ============================================================
+         BUILDINGS AREA
+         Contains all five building landmarks.
+         Right now they stack vertically — that is normal for HTML
+         with no CSS. We will scatter them across the parchment
+         like map landmarks when we add CSS positioning later.
+         ============================================================ -->
+    <section id="buildings-area" aria-label="Map landmarks">
+
+      <!--
+        SEMANTIC CHANGE: <div> → <article>
+        Each building is a self-contained piece of content with its own
+        name, tagline, and product data. <article> tells screen readers
+        and search engines: "this is an independent, meaningful item" —
+        not just an anonymous box. A <div> carries no such meaning.
+
+        ACCESSIBILITY: role="region" + aria-label
+        Gives screen readers a spoken landmark name for each building.
+        A keyboard user navigating the page will hear e.g.
+        "The Whispering Hall, region" — so they always know where they are.
+
+        DATA ATTRIBUTES: data-product + data-tagline
+        These are storage slots for JavaScript to read later.
+        When a visitor clicks a building, JS reads dataset.product
+        and dataset.tagline and injects them directly into the detail
+        panel — no extra lookup tables needed.
+      -->
+
+      <!-- Building 1: The Whispering Hall (Claude.AI) -->
+      <article
+        class="building"
+        id="bld-whisperinghall"
+        data-building="whispering-hall"
+        data-product="Claude.ai — Free, Pro, and Team"
+        data-tagline="The gateway for every traveller — chat with Claude freely through consumer, professional, and team plans."
+        role="region"
+        aria-label="The Whispering Hall"
+      >
+        <span class="building-icon">💬</span>
+        <h2>The Whispering Hall</h2>
+        <p>Where every question finds its answer.</p>
+        <span class="scale-badge">Individual to team</span>
+      </article>
+
+      <!-- Building 2: The Observatory (Claude Enterprise) -->
+      <article
+        class="building"
+        id="bld-observatory"
+        data-building="observatory"
+        data-product="Claude for Enterprise — Organisation-Wide Deployments"
+        data-tagline="Sovereign-grade intelligence for great organizations — with SSO, audit logs, custom personas, and dedicated infrastructure."
+        role="region"
+        aria-label="The Observatory"
+      >
+        <span class="building-icon">🔭</span>
+        <h2>The Observatory</h2>
+        <p>Surveying intelligence at scale.</p>
+        <span class="scale-badge">Team to organization</span>
+      </article>
+
+      <!-- Building 3: The Scriptorium (Claude API) -->
+      <article
+        class="building"
+        id="bld-scriptorium"
+        data-building="scriptorium"
+        data-product="Claude API — Build with Claude Programmatically"
+        data-tagline="The arcane conduit for master builders — invoke Claude with tool use, vision, long context, and prompt caching at scale."
+        role="region"
+        aria-label="The Scriptorium"
+      >
+        <span class="building-icon">⚙️</span>
+        <h2>The Scriptorium</h2>
+        <p>Where builders inscribe their own magic.</p>
+        <span class="scale-badge">Developer to product</span>
+      </article>
+
+      <!-- Building 4: The Forge (Claude Code) -->
+      <article
+        class="building"
+        id="bld-forge"
+        data-building="forge"
+        data-product="Claude Code — AI-Powered CLI & IDE Companion"
+        data-tagline="The scribe's enchanted quill — writes, reviews, and refashions code directly within the craftsman's forge."
+        role="region"
+        aria-label="The Forge"
+      >
+        <span class="building-icon">⚒️</span>
+        <h2>The Forge</h2>
+        <p>Crafting tools from the raw material of intelligence.</p>
+        <span class="scale-badge">Engineer to codebase</span>
+      </article>
+
+      <!-- Building 5: The Founder's Vault (Anthropic Mission and Safety) -->
+      <article
+        class="building"
+        id="bld-foundersvault"
+        data-building="founders-vault"
+        data-product="Anthropic Mission & Safety — The Foundation of the Realm"
+        data-tagline="The ancient covenant at the heart of everything — Constitutional AI, interpretability, and alignment research underpinning every product."
+        role="region"
+        aria-label="The Founder's Vault"
+      >
+        <span class="building-icon">🛡️</span>
+        <h2>The Founder's Vault</h2>
+        <p>Guarding the principles that guide all magic.</p>
+        <span class="scale-badge">Foundational to all</span>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       DETAIL PANEL
+
+       SEMANTIC CHANGE: <div> → <aside>
+       The detail panel is supplementary content — it provides extra
+       information about a selected building without being part of the
+       main map itself. <aside> is the correct semantic element for
+       this: it means "related but secondary content."
+
+       ACCESSIBILITY: role="dialog" + aria-label
+       The panel behaves like a dialog box — it opens on demand and
+       demands the user's attention. role="dialog" tells screen readers
+       to announce it as such.
+
+       ACCESSIBILITY: aria-hidden="true"
+       When the panel is closed, aria-hidden="true" tells every screen
+       reader to skip it entirely — so a visually impaired user is not
+       confused by hidden content being read aloud.
+       JavaScript will toggle this to aria-hidden="false" when the
+       panel opens, making it readable again.
+       ============================================================ -->
+  <!-- Overlay: semi-transparent backdrop behind the panel -->
+  <div id="overlay"></div>
+
+  <aside
+    id="detail-panel"
+    role="dialog"
+    aria-label="Product detail"
+    aria-hidden="true"
+  >
+
+    <button id="close-button" aria-label="Close panel">Close</button>
+
+    <!-- Fixed header zone: name, product, tagline -->
+    <div id="panel-header"></div>
+
+    <!-- Scrollable body zone: sections, table, learn more button -->
+    <div id="panel-body"></div>
+
+  </aside>
+
+
+  <script src="script.js"></script>
+</body>
+</html>

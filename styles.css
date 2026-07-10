@@ -1,0 +1,515 @@
+/* ============================================================
+   CSS CUSTOM PROPERTIES (design tokens)
+   Defined on :root so every rule in this file can reference
+   them with var(--name). Change one value here and it updates
+   everywhere — single source of truth for the colour palette.
+   ============================================================ */
+:root {
+  --bg-page:          #0d1117;  /* very dark, GitHub-style page background */
+  --bg-card:          #161b22;  /* slightly lighter — used for building cards */
+  --bg-panel:         #1c2128;  /* detail panel background */
+  --color-primary:    #534AB7;  /* Anthropic purple — headings, accents */
+  --color-primary-hi: #7B74D4;  /* lighter purple for hover states */
+  --color-text:       #e6edf3;  /* near-white — main readable text */
+  --color-muted:      #8b949e;  /* mid-grey — secondary / subtitle text */
+  --color-border:     #30363d;  /* subtle border between elements */
+  --radius:           8px;      /* standard corner radius for cards and panels */
+  --transition:       all 0.2s ease; /* default animation timing */
+}
+
+/* ============================================================
+   PAGE BASE  (Step 2)
+   Strip browser defaults, set dark background and text colour
+   globally so everything inherits a consistent starting point.
+   ============================================================ */
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--color-text);
+}
+
+body {
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+}
+
+/* ============================================================
+   MAP CONTAINER  (Step 3)
+   Centers and constrains the content so it never stretches
+   painfully wide on large monitors.
+   ============================================================ */
+#map-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* ============================================================
+   TITLE AREA  (Step 4)
+   Primary heading in Anthropic purple; subtitle in muted grey.
+   ============================================================ */
+#map-header h1 {
+  font-size: 2rem;
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+}
+
+#map-subtitle {
+  font-size: 1rem;
+  color: var(--color-muted);
+  font-style: italic;
+  margin-top: 0;
+}
+
+/* ============================================================
+   BUILDINGS GRID
+   CSS Grid places the five cards in a 3-column layout on
+   desktop and collapses to a single column on mobile.
+   ============================================================ */
+#buildings-area {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* Single-column on narrow screens */
+@media (max-width: 768px) {
+  #buildings-area {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Full-width panel on phones — 420px fixed overflows at 375px */
+@media (max-width: 600px) {
+  #detail-panel {
+    width: 100%;
+    border-left: none;
+  }
+}
+
+/* ============================================================
+   BUILDING CARD
+   The accent left-border is the visual detail that lifts these
+   from plain boxes into something that feels designed.
+   transition: all 0.2s ease makes every property change
+   (border colour, background) animate smoothly on hover.
+   ============================================================ */
+.building {
+  background: var(--bg-card);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+/* Hover: lift + brighter accent + shadow */
+.building:hover {
+  border-left-color: var(--color-primary-hi);
+  background: #1e2530;
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Active: card that is currently selected in the panel */
+.building.active {
+  border-left-color: #7B74D4;
+  background: #222a38;
+  box-shadow: 0 4px 16px rgba(83, 74, 183, 0.15);
+}
+
+/* ============================================================
+   CARD INTERNALS
+   ============================================================ */
+
+/* Emoji icon */
+.building-icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.building:hover .building-icon {
+  transform: scale(1.15);
+}
+
+/* Building name */
+.building h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.5rem 0;
+}
+
+/* Tagline / description */
+.building p {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+/* ============================================================
+   OVERLAY
+   Sits behind the panel, above everything else on the page.
+   Invisible and non-interactive by default; fades in when active.
+   ============================================================ */
+#overlay {
+  position: fixed;
+  inset: 0;                          /* shorthand for top/right/bottom/left: 0 */
+  background: rgba(0, 0, 0, 0.5);   /* semi-transparent black */
+  z-index: 99;                       /* below panel (100) but above page content */
+  opacity: 0;
+  pointer-events: none;              /* invisible = also unclickable */
+  transition: opacity 0.3s ease;
+}
+
+#overlay.overlay-active {
+  opacity: 1;
+  pointer-events: auto;              /* now it intercepts clicks */
+}
+
+/* ============================================================
+   DETAIL PANEL
+   Fixed to the viewport, off-screen to the right by default.
+   transform: translateX(100%) shunts it exactly one panel-width
+   to the right so it's invisible but still in the DOM and
+   ready to animate.
+   ============================================================ */
+#detail-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  height: 100vh;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--color-border);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;            /* panel itself never scrolls */
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  z-index: 100;
+}
+
+/* Fixed header — stays visible while body scrolls */
+#panel-header {
+  flex-shrink: 0;              /* never shrinks to make room for body */
+  padding: 2.5rem 2rem 1rem;  /* extra top padding clears the close button */
+  border-bottom: 1px solid var(--color-border);
+  background: var(--bg-panel);
+}
+
+/* Scrollable body — grows to fill remaining panel height */
+#panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 2rem 2rem;
+}
+
+/* Open state — JavaScript adds this class on card click */
+#detail-panel.panel-open {
+  transform: translateX(0);
+}
+
+/* ============================================================
+   CLOSE BUTTON
+   ============================================================ */
+#close-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+}
+
+#close-button:hover {
+  border-color: var(--color-primary-hi);
+  color: var(--color-text);
+}
+
+/* ============================================================
+   PANEL SECTION HEADINGS
+   Small uppercase labels used to introduce each content area.
+   ============================================================ */
+.panel-label {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ============================================================
+   PANEL CONTENT ELEMENTS
+   ============================================================ */
+#detail-title {
+  font-size: 1.4rem;
+  color: var(--color-text);
+  margin: 0 0 0.25rem;
+}
+
+#detail-product {
+  font-size: 0.9rem;
+  color: var(--color-primary-hi);
+  margin: 0 0 1rem;
+}
+
+/* Tagline — sits just below the product name */
+#detail-tagline {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  font-style: italic;
+  margin: 0.25rem 0 1rem;
+}
+
+/* Placeholder shown when a section array is empty */
+.placeholder {
+  font-size: 0.85rem;
+  color: var(--color-border);
+  font-style: italic;
+  margin: 0.25rem 0;
+}
+
+/* ============================================================
+   PANEL LIST — rendered by renderPanel()
+   Targets #panel-body (the scrollable zone where renderPanel
+   injects its HTML). The old selector #detail-content did not
+   exist in the DOM, so these styles were never applied.
+   ============================================================ */
+#panel-body ul {
+  margin: 0.25rem 0 0.5rem 1.1rem;
+  padding: 0;
+}
+
+#panel-body li {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin-bottom: 0.25rem;
+}
+
+/* ============================================================
+   TIER COMPARISON TABLE
+   ============================================================ */
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.tier-table th {
+  text-align: left;
+  color: var(--color-muted);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tier-table td {
+  padding: 0.4rem 0.5rem;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.tier-table tr:last-child td {
+  border-bottom: none;
+}
+
+.tier-feature {
+  color: var(--color-primary-hi);
+  font-weight: 600;
+}
+
+/* ============================================================
+   LEARN MORE BUTTON — ghost button at the bottom of the panel body
+   ============================================================ */
+.learn-more-btn {
+  display: block;
+  margin: 2rem 0 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  color: var(--color-primary);
+  background: none;
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.learn-more-btn:hover {
+  border-color: var(--color-primary-hi);
+  color: var(--color-primary-hi);
+}
+
+/* ============================================================
+   SCALE BADGE
+   Small pill displayed below each building card's tagline to
+   show the deployment-scale context at a glance.
+   ============================================================ */
+.scale-badge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  letter-spacing: 0.03em;
+}
+
+/* ============================================================
+   FLOW DIAGRAM — Scriptorium request→response sequence
+   Vertical top-to-bottom flow: three boxes stacked with
+   labelled down-arrows between them. The connector row uses
+   flex-direction: row so the arrow and label sit side by side.
+   ============================================================ */
+.flow-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 0.75rem;
+  padding: 1.25rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.flow-box {
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  padding: 0.45rem 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary-hi);
+  background: var(--bg-page);
+  white-space: nowrap;
+  min-width: 130px;
+  text-align: center;
+}
+
+.flow-sub {
+  font-size: 0.67rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.flow-connector-v {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.flow-v-arrow {
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-v-label {
+  font-size: 0.64rem;
+  color: var(--color-primary-hi);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   CODE PREVIEW BLOCK
+   Dark terminal-style box for the Scriptorium quick-start snippet.
+   overflow-x: auto lets long lines scroll rather than break layout.
+   ============================================================ */
+.code-preview {
+  background: var(--bg-page);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  margin-top: 0.5rem;
+  overflow-x: auto;
+}
+
+.code-preview code {
+  font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+  font-size: 0.76rem;
+  color: var(--color-text);
+  white-space: pre;
+  line-height: 1.65;
+  display: block;
+}
+
+/* ============================================================
+   MOUSE TRAIL DOT
+   Small fading dot spawned at the cursor position on mousemove.
+   position: fixed keeps coordinates in the same space as clientX/Y.
+   pointer-events: none is essential — see script.js for explanation.
+   opacity and transition are split across hover state in JS.
+   ============================================================ */
+.trail-dot {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary) 70%, transparent);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 600ms ease;
+  transform: translate(-50%, -50%);   /* center dot on cursor, not offset from corner */
+  z-index: 9999;
+}
+
+/* ============================================================
+   SECURITY CHECKLIST
+   Green-checkmark feature list, unique to The Observatory panel.
+   Overrides the general #panel-body li styles so the checklist
+   items render as full-colour text with a coloured checkmark,
+   not the default muted grey of ordinary list items.
+   ============================================================ */
+.security-checklist {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem 0;
+  padding: 0;
+}
+
+.security-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.check-mark {
+  color: #3fb950;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}

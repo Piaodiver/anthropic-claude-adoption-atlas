@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Parchment Map for Claude Products Adoption</title>
+</head>
+<body>
+
+  <!-- Full page map container -->
+  <div class="parchment-bg">
+    <div class="map-frame">
+
+      <!-- Map title -->
+      <header class="map-header">
+        <h1>The Parchment Map for Claude Products Adoption</h1>
+        <p class="map-subtitle">A Cartographer's Guide to the Realm of Anthropic</p>
+      </header>
+
+      <!-- Main map stage — buildings live here -->
+      <main class="map-stage">
+
+        <!-- Building 1: Claude.ai -->
+        <div class="building" id="bld-claudeai" data-product="claudeai">
+          <h2 class="building-name">Claude.ai</h2>
+          <p class="building-tagline">The great gateway for all travellers</p>
+        </div>
+
+        <!-- Building 2: Claude Code -->
+        <div class="building" id="bld-claudecode" data-product="claudecode">
+          <h2 class="building-name">Claude Code</h2>
+          <p class="building-tagline">The scribe's enchanted workshop</p>
+        </div>
+
+        <!-- Building 3: Claude API -->
+        <div class="building" id="bld-claudeapi" data-product="claudeapi">
+          <h2 class="building-name">Claude API</h2>
+          <p class="building-tagline">The arcane conduit for master builders</p>
+        </div>
+
+        <!-- Building 4: Claude for Enterprise -->
+        <div class="building" id="bld-enterprise" data-product="enterprise">
+          <h2 class="building-name">Claude for Enterprise</h2>
+          <p class="building-tagline">Sovereign-grade citadel for great guilds</p>
+        </div>
+
+        <!-- Building 5: Anthropic Mission & Safety -->
+        <div class="building" id="bld-mission" data-product="mission">
+          <h2 class="building-name">Anthropic Mission & Safety</h2>
+          <p class="building-tagline">The ancient covenant at the heart of the realm</p>
+        </div>
+
+      </main>
+
+      <!-- Detail panel — hidden until a building is clicked -->
+      <aside class="detail-panel" hidden>
+        <button class="detail-close" aria-label="Close panel">✕</button>
+        <div class="detail-content">
+          <!-- populated by JavaScript when a building is clicked -->
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+</body>
+</html>
